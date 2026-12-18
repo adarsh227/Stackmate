@@ -96,7 +96,7 @@ struct BoardScreen: View {
     private var actions: some View {
         HStack(spacing: 10) {
             Button { session.undo() } label: {
-                Text("Undo").font(.headline).frame(maxWidth: .infinity, minHeight: 52)
+                Text("Undo").font(.headline).frame(width: 120).frame(minHeight: 52)
             }
             .background(Theme.raised, in: RoundedRectangle(cornerRadius: 14))
             .disabled(!session.canUndo)
@@ -110,7 +110,6 @@ struct BoardScreen: View {
             .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14))
             .disabled(!session.canEndTurn)
             .opacity(session.canEndTurn ? 1 : 0.5)
-            .layoutPriority(1)
         }
     }
 
