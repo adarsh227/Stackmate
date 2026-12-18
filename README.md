@@ -29,4 +29,4 @@ Then press ⌘R. Rules tests: `cd Packages/GameCore && swift test`.
 | `project.yml` | XcodeGen spec that generates the Xcode project |
 
 ## Status
-Planning and scaffolding. The app shows a demo board where you can move pieces. Brick effects, the AI, runs and purchases come next.
+Step 2 of 4: one playable board (Crossfire) against an on-device AI, with Shield, Laser, Armor, Jetpack, Magnet, Bomb and Anchor bricks, shatter and salvage, enemy intent preview, Undo and haptics. Runs, the build phase, saving and the purchase come next.

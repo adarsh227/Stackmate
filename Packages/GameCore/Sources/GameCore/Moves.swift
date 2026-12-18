@@ -1,26 +1,39 @@
-// Basic chess movement for each base. Brick effects (Jetpack, Shield and so on) come next.
+// Movement for each base, including the Jetpack brick.
 // Row 0 is the enemy's back row; the player moves "up" (toward row 0).
 
 public enum Moves {
+    static let straight = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+    static let diagonal = [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+    static let knight = [(1, 2), (2, 1), (-1, 2), (-2, 1), (1, -2), (2, -1), (-1, -2), (-2, -1)]
+
     public static func legalTargets(from square: Square, in state: BoardState) -> [Square] {
         guard let piece = state.pieces[square] else { return [] }
+        let jet = piece.has(.jetpack)
         switch piece.base {
         case .rook:
-            return slide(from: square, piece: piece, in: state, directions: [(1, 0), (-1, 0), (0, 1), (0, -1)])
+            return slide(from: square, piece: piece, in: state, directions: straight, jetpack: jet)
         case .bishop:
-            return slide(from: square, piece: piece, in: state, directions: [(1, 1), (1, -1), (-1, 1), (-1, -1)])
+            return slide(from: square, piece: piece, in: state, directions: diagonal, jetpack: jet)
         case .queen:
-            return slide(from: square, piece: piece, in: state,
-                         directions: [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)])
+            return slide(from: square, piece: piece, in: state, directions: straight + diagonal, jetpack: jet)
         case .king:
-            return step(from: square, piece: piece, in: state,
-                        offsets: [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)])
+            return step(from: square, piece: piece, in: state, offsets: straight + diagonal)
         case .knight:
-            return step(from: square, piece: piece, in: state,
-                        offsets: [(1, 2), (2, 1), (-1, 2), (-2, 1), (1, -2), (2, -1), (-1, -2), (-2, -1)])
+            return step(from: square, piece: piece, in: state, offsets: knight)
         case .pawn:
-            return pawnTargets(from: square, piece: piece, in: state)
+            return pawnTargets(from: square, piece: piece, in: state, jetpack: jet)
         }
+    }
+
+    /// Every legal move for one side, in a fixed order.
+    public static func allMoves(for side: Side, in state: BoardState) -> [(from: Square, to: Square)] {
+        var result: [(from: Square, to: Square)] = []
+        for from in state.squares(of: side) {
+            for to in legalTargets(from: from, in: state) {
+                result.append((from, to))
+            }
+        }
+        return result
     }
 
     static func canEnter(_ target: Square, for piece: Piece, in state: BoardState) -> Bool {
@@ -29,20 +42,27 @@ public enum Moves {
         return true
     }
 
-    static func slide(from start: Square, piece: Piece, in state: BoardState, directions: [(Int, Int)]) -> [Square] {
+    /// Slides in each direction until blocked. With a Jetpack, the piece may hop over
+    /// one obstacle (a piece, wall or gap) per move and keep sliding.
+    static func slide(from start: Square, piece: Piece, in state: BoardState,
+                      directions: [(Int, Int)], jetpack: Bool) -> [Square] {
         var result: [Square] = []
         for (dr, dc) in directions {
-            var current = Square(start.row + dr, start.col + dc)
+            var hopsLeft = jetpack ? 1 : 0
+            var current = start.offset(dr, dc)
             while current.isOnBoard {
                 let terrain = state.terrain(at: current)
-                if terrain == .wall { break }
-                if terrain == .gap { break }
+                if terrain != .floor {
+                    if hopsLeft > 0 { hopsLeft -= 1; current = current.offset(dr, dc); continue }
+                    break
+                }
                 if let other = state.pieces[current] {
                     if other.side != piece.side { result.append(current) }
+                    if hopsLeft > 0 { hopsLeft -= 1; current = current.offset(dr, dc); continue }
                     break
                 }
                 result.append(current)
-                current = Square(current.row + dr, current.col + dc)
+                current = current.offset(dr, dc)
             }
         }
         return result
@@ -50,19 +70,26 @@ public enum Moves {
 
     static func step(from start: Square, piece: Piece, in state: BoardState, offsets: [(Int, Int)]) -> [Square] {
         offsets
-            .map { Square(start.row + $0.0, start.col + $0.1) }
+            .map { start.offset($0.0, $0.1) }
             .filter { canEnter($0, for: piece, in: state) }
     }
 
-    static func pawnTargets(from start: Square, piece: Piece, in state: BoardState) -> [Square] {
+    static func pawnTargets(from start: Square, piece: Piece, in state: BoardState, jetpack: Bool) -> [Square] {
         let forward = piece.side == .player ? -1 : 1
         var result: [Square] = []
-        let ahead = Square(start.row + forward, start.col)
-        if ahead.isOnBoard, state.terrain(at: ahead) == .floor, state.pieces[ahead] == nil {
-            result.append(ahead)
+        let ahead = start.offset(forward, 0)
+        if ahead.isOnBoard {
+            if state.terrain(at: ahead) == .floor, state.pieces[ahead] == nil {
+                result.append(ahead)
+            } else if jetpack {
+                let hop = start.offset(2 * forward, 0)
+                if hop.isOnBoard, state.terrain(at: hop) == .floor, state.pieces[hop] == nil {
+                    result.append(hop)
+                }
+            }
         }
         for dc in [-1, 1] {
-            let diagonal = Square(start.row + forward, start.col + dc)
+            let diagonal = start.offset(forward, dc)
             if diagonal.isOnBoard, let other = state.pieces[diagonal], other.side != piece.side {
                 result.append(diagonal)
             }

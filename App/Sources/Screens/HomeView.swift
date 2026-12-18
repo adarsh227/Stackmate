@@ -13,7 +13,7 @@ struct HomeView: View {
             Text("Chess pieces you build, break and rebuild.")
                 .foregroundStyle(.secondary)
             Spacer()
-            Button("Play demo board") { showBoard = true }
+            Button("Play Crossfire") { showBoard = true }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
             Text("Plays fully offline. No account needed.")

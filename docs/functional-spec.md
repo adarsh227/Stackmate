@@ -67,9 +67,9 @@ Each brick is a modifier. Effects stack in order from the bottom of the stack up
 The full game targets 40 bricks. The other 32 are designed after the prototype is fun.
 
 ### 4.4 Capture, shatter and salvage
-1. When a piece is captured, it is removed and its bricks drop as **loose bricks** on its square.
+1. When a piece is captured, it is removed and its bricks shatter as **loose bricks** onto the empty floor squares around it (one brick per square, wrapping around if there are more bricks than squares). A Bomb brick is used up in the explosion and doesn't drop.
 2. A piece that ends its move on a square with loose bricks snaps them onto its stack, top first, until it reaches 5 bricks.
-3. Enemies can pick up loose bricks too.
+3. Enemies can pick up loose bricks too. Because bricks scatter, the capturing piece doesn't get them for free: someone has to move onto them.
 4. Visual: capture plays a shatter animation, with bricks scattering and settling.
 
 ### 4.5 Turns
@@ -193,7 +193,7 @@ Shown when a free player clears board 3 of a run, and from Settings.
 - [ ] One board plays from start to win or loss against the AI on an iPhone.
 - [ ] All 6 bases move correctly. Unit tests cover every base.
 - [ ] Shield, Laser, Armor and Jetpack work, with tests.
-- [ ] Capture shatters bricks to the square, and moving there picks them up.
+- [ ] Capture shatters bricks onto nearby squares, and moving there picks them up.
 - [ ] Intent preview matches the AI's actual next move in at least 90% of turns (the AI may change its mind if the player's move changes the board).
 - [ ] The app works in Airplane Mode.
 
