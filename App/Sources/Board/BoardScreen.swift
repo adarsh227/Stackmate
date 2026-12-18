@@ -14,6 +14,7 @@ struct BoardScreen: View {
                 header
                 intentBanner
                 BoardGrid(session: session)
+                    .layoutPriority(1) // Full-width board first; the info panel takes what is left.
                 infoPanel
                 actions
             }
@@ -137,6 +138,7 @@ struct BoardScreen: View {
 }
 
 private struct BoardGrid: View {
+    private static let labelSize: CGFloat = 14
     let session: GameSession
 
     var body: some View {
@@ -144,6 +146,8 @@ private struct BoardGrid: View {
         Grid(horizontalSpacing: 0, verticalSpacing: 0) {
             ForEach(0..<8, id: \.self) { row in
                 GridRow {
+                    BoardLabel(text: String(Square(row, 0).name.suffix(1)))
+                        .frame(width: Self.labelSize)
                     ForEach(0..<8, id: \.self) { col in
                         let square = Square(row, col)
                         SquareView(
@@ -159,10 +163,31 @@ private struct BoardGrid: View {
                     }
                 }
             }
+            GridRow {
+                Color.clear.frame(width: Self.labelSize, height: Self.labelSize)
+                ForEach(0..<8, id: \.self) { col in
+                    BoardLabel(text: String(Square(0, col).name.prefix(1)))
+                        .frame(height: Self.labelSize)
+                }
+            }
         }
-        .padding(8)
+        .padding([.top, .trailing], 8)
+        .padding([.bottom, .leading], 3)
         .background(Theme.raised, in: RoundedRectangle(cornerRadius: 16))
         .animation(.spring(duration: 0.25), value: session.moveCount)
+    }
+}
+
+/// A row number or column letter on the board's edge. Matches `Square.name`.
+/// Hidden from VoiceOver because every square already reads out its name.
+private struct BoardLabel: View {
+    let text: String
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 11, weight: .semibold, design: .rounded))
+            .foregroundStyle(Theme.muted)
+            .accessibilityHidden(true)
     }
 }
 
@@ -176,8 +201,18 @@ private struct SquareView: View {
     let isThreatened: Bool
 
     var body: some View {
+        // The contents are an overlay so a tall stack can't stretch its row or column.
+        Rectangle().fill(fill)
+            .aspectRatio(1, contentMode: .fit)
+            .overlay { contents }
+            .contentShape(Rectangle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(accessibilityText)
+            .accessibilityAddTraits(.isButton)
+    }
+
+    private var contents: some View {
         ZStack {
-            Rectangle().fill(fill)
             if terrain == .floor && piece == nil {
                 Circle().fill(.white.opacity(0.06)).frame(width: 12, height: 12)
             }
@@ -194,7 +229,8 @@ private struct SquareView: View {
                 Circle().fill(Theme.accent).frame(width: 14, height: 14)
             }
             if let piece {
-                PieceView(piece: piece)
+                // Sits on the bottom edge; a tall stack rises above the square.
+                Color.clear.overlay(alignment: .bottom) { PieceView(piece: piece) }
             }
             if isSelected {
                 Rectangle().strokeBorder(Theme.accent, lineWidth: 3)
@@ -202,11 +238,6 @@ private struct SquareView: View {
                 Rectangle().strokeBorder(Theme.danger, lineWidth: 3)
             }
         }
-        .aspectRatio(1, contentMode: .fit)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(accessibilityText)
-        .accessibilityAddTraits(.isButton)
     }
 
     private var fill: Color {
