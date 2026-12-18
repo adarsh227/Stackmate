@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Build phase wireframe">
+<rect width="390" height="844" rx="36" fill="#fff" stroke="#222" stroke-width="3"/>
+<rect x="140" y="14" width="110" height="28" rx="14" fill="#222"/>
+<text x="16" y="82" font-size="11" font-weight="700" fill="#666" text-anchor="start">BOARD 3 CLEARED · +6 SALVAGE</text>
+<text x="16" y="108" font-size="22" font-weight="700" fill="#222" text-anchor="start">Build your squad</text>
+<text x="16" y="132" font-size="13" font-weight="400" fill="#666" text-anchor="start">Pick one reward brick and drag it onto a piece.</text>
+<rect x="16" y="150" width="114" height="120" rx="14" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<rect x="47" y="172" width="52" height="18" rx="4" fill="#999" stroke="#666" stroke-width="1.5"/>
+<text x="73" y="214" font-size="14" font-weight="700" fill="#222" text-anchor="middle">Jetpack</text>
+<text x="73" y="236" font-size="12" font-weight="400" fill="#666" text-anchor="middle">Jump 1 piece</text>
+<rect x="138" y="150" width="114" height="120" rx="14" fill="#fff" stroke="#999" stroke-width="1.5"/>
+<rect x="169" y="172" width="52" height="18" rx="4" fill="#999" stroke="#666" stroke-width="1.5"/>
+<text x="195" y="214" font-size="14" font-weight="700" fill="#222" text-anchor="middle">Magnet</text>
+<text x="195" y="236" font-size="12" font-weight="400" fill="#666" text-anchor="middle">Pull 1 brick</text>
+<rect x="260" y="150" width="114" height="120" rx="14" fill="#fff" stroke="#999" stroke-width="1.5"/>
+<rect x="291" y="172" width="52" height="18" rx="4" fill="#999" stroke="#666" stroke-width="1.5"/>
+<text x="317" y="214" font-size="14" font-weight="700" fill="#222" text-anchor="middle">Armor</text>
+<text x="317" y="236" font-size="12" font-weight="400" fill="#666" text-anchor="middle">Extra life</text>
+<circle cx="16" cy="150" r="11" fill="#e4572e"/>
+<text x="16" y="154" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<rect x="16" y="288" width="358" height="270" rx="16" fill="#fff" stroke="#999" stroke-width="1.5"/>
+<text x="30" y="316" font-size="16" font-weight="700" fill="#222" text-anchor="start">Your squad</text>
+<circle cx="16" cy="288" r="11" fill="#e4572e"/>
+<text x="16" y="292" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<rect x="24.0" y="446" width="56" height="24" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="52" y="467" font-size="10" font-weight="700" fill="#222" text-anchor="middle">K</text>
+<text x="52" y="494" font-size="12" font-weight="600" fill="#222" text-anchor="middle">King</text>
+<rect x="96.0" y="446" width="56" height="24" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="124" y="467" font-size="10" font-weight="700" fill="#222" text-anchor="middle">P</text>
+<text x="124" y="494" font-size="12" font-weight="600" fill="#222" text-anchor="middle">Pawn</text>
+<rect x="168.0" y="446" width="56" height="24" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="196" y="467" font-size="10" font-weight="700" fill="#222" text-anchor="middle">N</text>
+<rect x="174.0" y="431" width="44" height="14" rx="2" fill="#999" stroke="#666" stroke-width="1.5"/>
+<text x="196" y="494" font-size="12" font-weight="600" fill="#222" text-anchor="middle">Knight</text>
+<rect x="240.0" y="446" width="56" height="24" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="268" y="467" font-size="10" font-weight="700" fill="#222" text-anchor="middle">R</text>
+<rect x="246.0" y="431" width="44" height="14" rx="2" fill="#999" stroke="#666" stroke-width="1.5"/>
+<rect x="246.0" y="416" width="44" height="14" rx="2" fill="#999" stroke="#666" stroke-width="1.5"/>
+<rect x="246.0" y="401" width="44" height="14" rx="2" fill="#999" stroke="#666" stroke-width="1.5"/>
+<text x="268" y="494" font-size="12" font-weight="600" fill="#222" text-anchor="middle">Rook</text>
+<rect x="312.0" y="446" width="56" height="24" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="340" y="467" font-size="10" font-weight="700" fill="#222" text-anchor="middle">Q</text>
+<rect x="318.0" y="431" width="44" height="14" rx="2" fill="#999" stroke="#666" stroke-width="1.5"/>
+<rect x="318.0" y="416" width="44" height="14" rx="2" fill="#999" stroke="#666" stroke-width="1.5"/>
+<text x="340" y="494" font-size="12" font-weight="600" fill="#222" text-anchor="middle">Queen</text>
+<rect x="102" y="422" width="44" height="16" rx="4" fill="none" stroke="#222" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="124" y="412" font-size="10" font-weight="400" fill="#666" text-anchor="middle">drop</text>
+<rect x="30" y="508" width="330" height="36" rx="10" fill="#f2f2f2" stroke="#bbb" stroke-width="1.5"/>
+<text x="44" y="531" font-size="11" font-weight="400" fill="#666" text-anchor="start">Tap a piece to see its bricks. Drag a brick off to remove it.</text>
+<rect x="16" y="748" width="140" height="52" rx="12" fill="#fff" stroke="#555" stroke-width="1.5"/>
+<text x="86.0" y="779.0" font-size="15" font-weight="600" fill="#222" text-anchor="middle">Break apart</text>
+<circle cx="16" cy="748" r="11" fill="#e4572e"/>
+<text x="16" y="752" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<rect x="168" y="748" width="206" height="52" rx="12" fill="#555" stroke="#555" stroke-width="1.5"/>
+<text x="271.0" y="779.0" font-size="15" font-weight="600" fill="#fff" text-anchor="middle">Next board</text>
+</svg>

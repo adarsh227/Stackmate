@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Home screen wireframe">
+<rect width="390" height="844" rx="36" fill="#fff" stroke="#222" stroke-width="3"/>
+<rect x="140" y="14" width="110" height="28" rx="14" fill="#222"/>
+<text x="195" y="92" font-size="12" font-weight="700" fill="#666" text-anchor="middle">HOME</text>
+<rect x="135.0" y="262" width="120" height="38" rx="3" fill="#fff" stroke="#333" stroke-width="1.5"/>
+<text x="195" y="297" font-size="10" font-weight="700" fill="#222" text-anchor="middle">R</text>
+<rect x="150.0" y="237" width="90" height="24" rx="2" fill="#999" stroke="#666" stroke-width="1.5"/>
+<rect x="150.0" y="212" width="90" height="24" rx="2" fill="#999" stroke="#666" stroke-width="1.5"/>
+<rect x="150.0" y="187" width="90" height="24" rx="2" fill="#999" stroke="#666" stroke-width="1.5"/>
+<rect x="150.0" y="162" width="90" height="24" rx="2" fill="#999" stroke="#666" stroke-width="1.5"/>
+<text x="195" y="360" font-size="36" font-weight="700" fill="#222" text-anchor="middle">Stackmate</text>
+<text x="195" y="388" font-size="14" font-weight="400" fill="#666" text-anchor="middle">Chess pieces you build, break and rebuild.</text>
+<rect x="24" y="560" width="342" height="60" rx="12" fill="#555" stroke="#555" stroke-width="1.5"/>
+<text x="195.0" y="595.0" font-size="15" font-weight="600" fill="#fff" text-anchor="middle">Continue run  ·  Board 3 of 8</text>
+<circle cx="24" cy="560" r="11" fill="#e4572e"/>
+<text x="24" y="564" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<rect x="24" y="632" width="342" height="52" rx="12" fill="#fff" stroke="#555" stroke-width="1.5"/>
+<text x="195.0" y="663.0" font-size="15" font-weight="600" fill="#222" text-anchor="middle">New run</text>
+<circle cx="24" cy="632" r="11" fill="#e4572e"/>
+<text x="24" y="636" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<rect x="24" y="696" width="165" height="64" rx="10" fill="#fff" stroke="#999" stroke-width="1.5"/>
+<text x="40" y="722" font-size="14" font-weight="600" fill="#222" text-anchor="start">Brick collection</text>
+<text x="40" y="742" font-size="12" font-weight="400" fill="#666" text-anchor="start">14 of 40 unlocked</text>
+<circle cx="24" cy="696" r="11" fill="#e4572e"/>
+<text x="24" y="700" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<rect x="201" y="696" width="165" height="64" rx="10" fill="#fff" stroke="#999" stroke-width="1.5"/>
+<text x="217" y="722" font-size="14" font-weight="600" fill="#222" text-anchor="start">Settings</text>
+<text x="217" y="742" font-size="12" font-weight="400" fill="#666" text-anchor="start">Sound, haptics, restore</text>
+<circle cx="201" cy="696" r="11" fill="#e4572e"/>
+<text x="201" y="700" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="195" y="795" font-size="12" font-weight="400" fill="#666" text-anchor="middle">Plays fully offline. No account needed.</text>
+</svg>

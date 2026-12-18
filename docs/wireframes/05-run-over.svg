@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Run summary wireframe">
+<rect width="390" height="844" rx="36" fill="#fff" stroke="#222" stroke-width="3"/>
+<rect x="140" y="14" width="110" height="28" rx="14" fill="#222"/>
+<text x="195" y="120" font-size="12" font-weight="700" fill="#666" text-anchor="middle">RUN OVER</text>
+<text x="195" y="160" font-size="22" font-weight="700" fill="#222" text-anchor="middle">Your King fell on board 5</text>
+<rect x="16" y="190" width="358" height="130" rx="10" fill="#fff" stroke="#999" stroke-width="1.5"/>
+<circle cx="16" cy="190" r="11" fill="#e4572e"/>
+<text x="16" y="194" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<text x="32" y="220" font-size="14" font-weight="400" fill="#666" text-anchor="start">Boards cleared</text>
+<text x="358" y="220" font-size="14" font-weight="700" fill="#222" text-anchor="end">4</text>
+<text x="32" y="246" font-size="14" font-weight="400" fill="#666" text-anchor="start">Pieces captured</text>
+<text x="358" y="246" font-size="14" font-weight="700" fill="#222" text-anchor="end">23</text>
+<text x="32" y="272" font-size="14" font-weight="400" fill="#666" text-anchor="start">Tallest stack</text>
+<text x="358" y="272" font-size="14" font-weight="700" fill="#222" text-anchor="end">5 bricks</text>
+<text x="32" y="298" font-size="14" font-weight="400" fill="#666" text-anchor="start">Score</text>
+<text x="358" y="298" font-size="14" font-weight="700" fill="#222" text-anchor="end">1,920 (best 2,480)</text>
+<text x="36" y="356" font-size="16" font-weight="700" fill="#222" text-anchor="start">New bricks unlocked</text>
+<circle cx="16" cy="350" r="11" fill="#e4572e"/>
+<text x="16" y="354" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<rect x="16" y="372" width="114" height="100" rx="14" fill="#fff" stroke="#999" stroke-width="1.5"/>
+<rect x="47" y="396" width="52" height="18" rx="4" fill="#999" stroke="#666" stroke-width="1.5"/>
+<text x="73" y="448" font-size="13" font-weight="700" fill="#222" text-anchor="middle">Spring</text>
+<rect x="138" y="372" width="114" height="100" rx="14" fill="#fff" stroke="#999" stroke-width="1.5"/>
+<rect x="169" y="396" width="52" height="18" rx="4" fill="#999" stroke="#666" stroke-width="1.5"/>
+<text x="195" y="448" font-size="13" font-weight="700" fill="#222" text-anchor="middle">Anchor</text>
+<rect x="260" y="372" width="114" height="100" rx="14" fill="#fff" stroke="#999" stroke-width="1.5"/>
+<rect x="291" y="396" width="52" height="18" rx="4" fill="#999" stroke="#666" stroke-width="1.5"/>
+<text x="317" y="448" font-size="13" font-weight="700" fill="#222" text-anchor="middle">Plate</text>
+<rect x="16" y="680" width="358" height="56" rx="12" fill="#555" stroke="#555" stroke-width="1.5"/>
+<text x="195.0" y="713.0" font-size="15" font-weight="600" fill="#fff" text-anchor="middle">New run</text>
+<rect x="16" y="748" width="358" height="52" rx="12" fill="#fff" stroke="#555" stroke-width="1.5"/>
+<text x="195.0" y="779.0" font-size="15" font-weight="600" fill="#222" text-anchor="middle">Home</text>
+</svg>

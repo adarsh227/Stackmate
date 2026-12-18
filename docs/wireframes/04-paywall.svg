@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="844" viewBox="0 0 390 844" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Unlock full game wireframe">
+<rect width="390" height="844" rx="36" fill="#fff" stroke="#222" stroke-width="3"/>
+<rect x="140" y="14" width="110" height="28" rx="14" fill="#222"/>
+<rect x="0" y="0" width="390" height="844" rx="36" fill="#000" fill-opacity="0.35" stroke="none" stroke-width="1.5"/>
+<rect x="16" y="190" width="358" height="560" rx="22" fill="#fff" stroke="#222" stroke-width="1.5"/>
+<text x="195" y="236" font-size="20" font-weight="700" fill="#222" text-anchor="middle">You cleared the free boards!</text>
+<text x="195" y="262" font-size="14" font-weight="400" fill="#666" text-anchor="middle">Unlock the full game, once, forever.</text>
+<text x="48" y="316" font-size="15" font-weight="400" fill="#222" text-anchor="start">✓  Full 8-board runs with bosses</text>
+<text x="48" y="350" font-size="15" font-weight="400" fill="#222" text-anchor="start">✓  All 40 bricks to discover</text>
+<text x="48" y="384" font-size="15" font-weight="400" fill="#222" text-anchor="start">✓  Daily challenge board</text>
+<text x="48" y="418" font-size="15" font-weight="400" fill="#222" text-anchor="start">✓  Endless mode</text>
+<text x="48" y="452" font-size="15" font-weight="400" fill="#222" text-anchor="start">✓  Every future update in v1.x</text>
+<circle cx="16" cy="300" r="11" fill="#e4572e"/>
+<text x="16" y="304" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+<rect x="40" y="520" width="310" height="60" rx="12" fill="#555" stroke="#555" stroke-width="1.5"/>
+<text x="195.0" y="555.0" font-size="15" font-weight="600" fill="#fff" text-anchor="middle">Unlock full game · [PRICE]</text>
+<circle cx="40" cy="520" r="11" fill="#e4572e"/>
+<text x="40" y="524" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+<rect x="40" y="592" width="310" height="48" rx="12" fill="#fff" stroke="#555" stroke-width="1.5"/>
+<text x="195.0" y="621.0" font-size="15" font-weight="600" fill="#222" text-anchor="middle">Not now (start a new free run)</text>
+<circle cx="40" cy="592" r="11" fill="#e4572e"/>
+<text x="40" y="596" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">3</text>
+<text x="195" y="672" font-size="14" font-weight="600" fill="#222" text-anchor="middle">Restore purchase</text>
+<circle cx="120" cy="667" r="11" fill="#e4572e"/>
+<text x="120" y="671" font-size="12" font-weight="700" fill="#fff" text-anchor="middle">4</text>
+<text x="195" y="700" font-size="12" font-weight="400" fill="#666" text-anchor="middle">One-time payment. No ads. No subscriptions.</text>
+</svg>
