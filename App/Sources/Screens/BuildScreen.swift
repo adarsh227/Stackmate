@@ -38,8 +38,10 @@ struct BuildScreen: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     header
-                    rewardCards
-                    rerollRow
+                    if !run.rewardTaken {
+                        rewardCards
+                        rerollRow
+                    }
                     squadPanel
                     if !run.tray.isEmpty { trayPanel }
                     detailPanel
@@ -124,8 +126,6 @@ struct BuildScreen: View {
             }
         }
         .fixedSize(horizontal: false, vertical: true)
-        .disabled(run.rewardTaken)
-        .opacity(run.rewardTaken ? 0.35 : 1)
     }
 
     private var rerollRow: some View {

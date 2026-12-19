@@ -136,15 +136,16 @@ stackmate/
 │   │   ├── Screens/             SwiftUI: Home, Build, Paywall, Settings, Summary
 │   │   ├── Board/               SpriteKit BoardScene and node types
 │   │   ├── Session/             GameSession (state owner)
-│   │   ├── Services/            SaveStore, EntitlementStore, Feedback
+│   │   ├── Services/            EntitlementStore, Feedback
 │   │   └── Resources/           Assets.xcassets, sounds, Localizable.xcstrings
 │   ├── Tests/                   app unit tests (session, save migration)
 │   └── UITests/                 smoke tests: launch, play a move, paywall shows
 ├── Packages/
 │   └── GameCore/
 │       ├── Package.swift
-│       ├── Sources/GameCore/    Model, Rules, Bricks, AI, Generator
-│       └── Tests/GameCoreTests/
+│       ├── Sources/GameCore/    Model, Rules, AI, Generator, RunState
+│       ├── Sources/GameSave/    SaveStore, Profile (uses Foundation, no UI)
+│       └── Tests/               GameCoreTests, GameSaveTests
 ├── Config/
 │   └── Stackmate.storekit       local StoreKit test config (fake purchases in Simulator)
 └── docs/
@@ -161,7 +162,7 @@ stackmate/
 - `Config/Stackmate.storekit` lets you test buying, refunding and restoring in the Simulator without a real account.
 
 ## 8. Saving
-- `SaveStore` writes `run.json` and `profile.json` (unlocks, best scores) to Application Support with atomic writes after each turn.
+- `SaveStore` lives in its own `GameSave` target in the GameCore package, so `swift test` covers it. It writes `run.json` and `profile.json` (unlocks, best scores) to Application Support with atomic writes after each turn.
 - Each file carries `schemaVersion`. On load, older versions run through migration functions, which are covered by tests that use saved sample files.
 
 ## 9. Performance budgets

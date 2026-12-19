@@ -23,6 +23,8 @@ struct BoardScreen: View {
 
             if session.board.outcome != .ongoing {
                 outcomeOverlay
+                    .accessibilityElement(children: .contain)
+                    .accessibilityAddTraits(.isModal) // Keeps VoiceOver off the board behind it.
             }
         }
         .foregroundStyle(Theme.text)
@@ -119,12 +121,18 @@ struct BoardScreen: View {
         }
     }
 
+    /// A board is won by taking the enemy King, or every other enemy piece.
+    private var wonText: String {
+        let kingStands = session.board.pieces.values.contains { $0.side == .enemy && $0.base == .king }
+        return kingStands ? "The enemy King has nobody left to fight for it." : "The enemy King shattered into bricks."
+    }
+
     private var outcomeOverlay: some View {
         let won = session.board.outcome == .playerWon
         return VStack(spacing: 16) {
             Text(won ? "Board cleared!" : "Your King fell")
                 .font(.largeTitle.bold())
-            Text(won ? "The enemy boss shattered into bricks." : "The enemy broke through. Try a different plan.")
+            Text(won ? wonText : "The enemy broke through, and the run is over.")
                 .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
             Button(won ? "Continue" : "See run summary") { session.finishBoard() }
