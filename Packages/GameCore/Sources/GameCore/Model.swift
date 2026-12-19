@@ -86,6 +86,12 @@ public struct Square: Hashable, Codable, Sendable, Comparable {
     public static func < (lhs: Square, rhs: Square) -> Bool {
         (lhs.row, lhs.col) < (rhs.row, rhs.col)
     }
+
+    /// 0...63 on the board, row by row.
+    var index: Int { row * 8 + col }
+
+    /// Hashes one number instead of two. The AI looks squares up millions of times.
+    public func hash(into hasher: inout Hasher) { hasher.combine(index) }
 }
 
 public struct Piece: Codable, Sendable, Equatable {

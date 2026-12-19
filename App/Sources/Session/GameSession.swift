@@ -24,6 +24,8 @@ final class GameSession {
     private(set) var aiThinking = false
     private(set) var threatened: Set<Square> = []
     private(set) var predicted: Move?
+    /// True while the enemy's next move is being worked out for the preview.
+    private var isPredicting = false
     /// Bumped on every move, capture and attached brick, to trigger haptics.
     private(set) var moveCount = 0
     private(set) var captureCount = 0
@@ -32,6 +34,7 @@ final class GameSession {
     /// The run as it was before the player's move this turn, for Undo.
     private var undoState: RunState?
     private var enemyTurn: Task<Void, Never>?
+    private var prediction: Task<Void, Never>?
     private let store: SaveStore
     private let log = Logger(subsystem: "Stackmate", category: "save")
 
@@ -94,7 +97,7 @@ final class GameSession {
     }
 
     var intentText: String {
-        if aiThinking { return "Enemy is thinking…" }
+        if aiThinking || isPredicting { return "Enemy is thinking…" }
         if canEndTurn {
             return canUndo ? "Your move is done. Press End turn, or Undo to try something else."
                            : "Your move is done. Press End turn."
@@ -141,9 +144,9 @@ final class GameSession {
         guard canEndTurn else { return }
         aiThinking = true
         selected = nil
-        let snapshot = board
+        let snapshot = board, skill = run.enemySkill
         enemyTurn = Task {
-            let move = await Task.detached(priority: .userInitiated) { AI.bestMove(in: snapshot) }.value
+            let move = await Task.detached(priority: .userInitiated) { AI.bestMove(in: snapshot, skill: skill) }.value
             // A short pause so the player can follow what happened.
             try? await Task.sleep(for: .milliseconds(250))
             guard !Task.isCancelled else { return }
@@ -234,13 +237,25 @@ final class GameSession {
     }
 
     private func refreshIntent() {
+        prediction?.cancel()
+        predicted = nil
+        isPredicting = false
         guard run.phase == .battle, board.outcome == .ongoing, board.turn == .player else {
             threatened = []
-            predicted = nil
             return
         }
         threatened = AI.threatenedSquares(in: board)
-        predicted = AI.predictedEnemyMove(in: board)
+        // The preview searches as deeply as the real move, so keep it off the main thread.
+        isPredicting = true
+        let snapshot = board, skill = run.enemySkill
+        prediction = Task {
+            let move = await Task.detached(priority: .userInitiated) {
+                AI.predictedEnemyMove(in: snapshot, skill: skill)
+            }.value
+            guard !Task.isCancelled else { return }
+            predicted = move
+            isPredicting = false
+        }
     }
 }
 

@@ -87,6 +87,9 @@ public struct RunState: Codable, Sendable, Equatable {
 
     public var boardNumber: Int { boardIndex + 1 }
 
+    /// How well the enemy plays the current board.
+    public var enemySkill: AISkill { Generator.difficulties[boardIndex].skill }
+
     public var score: Int {
         stats.boardsCleared * 300 + stats.captures * 20 + stats.tallestStack * 50 + (end == .victory ? 1_000 : 0)
     }

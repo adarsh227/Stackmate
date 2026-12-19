@@ -27,7 +27,11 @@ public enum Rules {
         guard input.outcome == .ongoing else { throw RulesError.gameIsOver }
         guard let mover = input.pieces[from], mover.side == input.turn else { throw RulesError.notYourPiece }
         guard Moves.legalTargets(from: from, in: input).contains(to) else { throw RulesError.illegalMove }
+        return applyLegal(mover, from: from, to: to, in: input)
+    }
 
+    /// Applies a move already known to be legal. The AI calls this directly with moves it generated.
+    static func applyLegal(_ mover: Piece, from: Square, to: Square, in input: BoardState) -> (BoardState, [Event]) {
         var state = input
         var events: [Event] = []
         var attacker = mover
@@ -95,7 +99,7 @@ public enum Rules {
 
         // Hand over the turn. If the next side has no legal moves, it passes.
         state.turn = state.turn.opponent
-        if Moves.allMoves(for: state.turn, in: state).isEmpty {
+        if !Moves.canMove(state.turn, in: state) {
             events.append(.turnPassed(state.turn))
             state.turn = state.turn.opponent
         }

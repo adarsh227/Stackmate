@@ -145,6 +145,7 @@ stackmate/
 │       ├── Package.swift
 │       ├── Sources/GameCore/    Model, Rules, AI, Generator, RunState
 │       ├── Sources/GameSave/    SaveStore, Profile (uses Foundation, no UI)
+│       ├── Sources/balance/     self-play report for tuning difficulty
 │       └── Tests/               GameCoreTests, GameSaveTests
 ├── Config/
 │   └── Stackmate.storekit       local StoreKit test config (fake purchases in Simulator)
@@ -167,7 +168,8 @@ stackmate/
 
 ## 9. Performance budgets
 - 60 fps board animation on iPhone 12 and newer.
-- AI move under 300 ms (search runs on a background task and never blocks the UI).
+- AI move under 300 ms (search runs on a background task and never blocks the UI). The search is capped by positions scored, not by time, so the same board always gets the same move.
+- After changing the AI or the difficulty table, run `swift run -c release balance` in `Packages/GameCore` to see win rates and move times per board.
 - Cold launch to the home screen under 1.5 s.
 - App download size under 60 MB.
 

@@ -98,8 +98,8 @@ The full game targets 40 bricks. The other 32 are designed after the prototype i
 
 ## 6. AI opponent
 - Runs on the phone, with no network.
-- 1.0 uses a scored search 2 moves deep (minimax with alpha-beta pruning). Its scoring considers piece value, stack height, threats, and the safety of the boss.
-- Difficulty comes from board setup and search depth, never from hidden information or cheating.
+- 1.0 uses a scored search (minimax with alpha-beta pruning): 1 move deep on boards 1 to 4, 2 on boards 5 and 6, and 3 on boards 7 and 8. Its scoring considers piece value and bricks, pieces left open to capture, closing in on the player's King, loose bricks within reach, and the safety of its own King.
+- Each board sets how deep the enemy looks, how hard it attacks, and how well it notices open pieces. Difficulty comes from that and the board setup, never from hidden information or cheating.
 - Turn time must stay under 300 ms on an iPhone 12 or newer.
 
 ## 7. Screens

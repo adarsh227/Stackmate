@@ -17,25 +17,35 @@ public enum Generator {
         public let terrain: Int
         let bases: [BaseKind]
         public let kingStack: [BrickKind]
+        /// How well the enemy plays this board.
+        public let skill: AISkill
     }
 
     public static let difficulties: [Difficulty] = [
         Difficulty(enemies: 3, bricks: 1, tallestStack: 1, terrain: 2,
-                   bases: [.pawn, .pawn, .knight], kingStack: []),
+                   bases: [.pawn, .pawn, .knight], kingStack: [],
+                   skill: AISkill(depth: 1, aggression: 0.3, awareness: 0.2)),
         Difficulty(enemies: 4, bricks: 2, tallestStack: 1, terrain: 3,
-                   bases: [.pawn, .pawn, .knight, .bishop], kingStack: []),
+                   bases: [.pawn, .pawn, .knight, .bishop], kingStack: [],
+                   skill: AISkill(depth: 1, aggression: 0.5, awareness: 0.4)),
         Difficulty(enemies: 4, bricks: 3, tallestStack: 2, terrain: 4,
-                   bases: [.pawn, .knight, .bishop, .rook], kingStack: [.armor]),
+                   bases: [.pawn, .knight, .bishop, .rook], kingStack: [.armor],
+                   skill: AISkill(depth: 1, aggression: 0.7, awareness: 0.6)),
         Difficulty(enemies: 5, bricks: 4, tallestStack: 2, terrain: 5,
-                   bases: [.pawn, .pawn, .knight, .bishop, .rook], kingStack: [.armor, .armor, .shield]),
+                   bases: [.pawn, .pawn, .knight, .bishop, .rook], kingStack: [.armor, .armor, .shield],
+                   skill: AISkill(depth: 1, aggression: 0.9, awareness: 0.8)),
         Difficulty(enemies: 5, bricks: 5, tallestStack: 3, terrain: 6,
-                   bases: [.pawn, .knight, .bishop, .rook], kingStack: [.armor]),
+                   bases: [.pawn, .knight, .bishop, .rook], kingStack: [.armor],
+                   skill: AISkill(depth: 2, aggression: 1.0, awareness: 0.8)),
         Difficulty(enemies: 6, bricks: 6, tallestStack: 3, terrain: 7,
-                   bases: [.pawn, .knight, .bishop, .rook], kingStack: [.armor, .shield]),
+                   bases: [.pawn, .knight, .bishop, .rook], kingStack: [.armor, .shield],
+                   skill: AISkill(depth: 2, aggression: 1.1, awareness: 1)),
         Difficulty(enemies: 6, bricks: 8, tallestStack: 4, terrain: 8,
-                   bases: [.pawn, .knight, .bishop, .rook, .rook], kingStack: [.armor, .laser]),
+                   bases: [.pawn, .knight, .bishop, .rook, .rook], kingStack: [.armor, .laser],
+                   skill: AISkill(depth: 3, aggression: 1.2, awareness: 1)),
         Difficulty(enemies: 7, bricks: 10, tallestStack: 4, terrain: 9,
-                   bases: [.pawn, .knight, .bishop, .rook, .queen], kingStack: [.armor, .armor, .armor, .shield, .laser])
+                   bases: [.pawn, .knight, .bishop, .rook, .queen], kingStack: [.armor, .armor, .armor, .shield, .laser],
+                   skill: AISkill(depth: 3, aggression: 1.5, awareness: 1))
     ]
 
     /// Boards 4 and 8 have a boss King.
