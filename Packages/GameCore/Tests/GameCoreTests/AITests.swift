@@ -185,3 +185,41 @@ private func distance(_ a: Square, _ b: Square) -> Int { max(abs(a.row - b.row),
     }
     #expect(moves.allSatisfy { $0 == moves[0] && $0 != nil })
 }
+
+// MARK: Danger squares
+
+private let rookSquare = Square(0, 3), pawnSquare = Square(4, 3), behindSquare = Square(5, 3)
+
+private func danger(rook: [BrickKind], pawn: [BrickKind] = [], turn: Side = .player) -> Set<Square> {
+    AI.threatenedSquares(in: BoardState(pieces: [
+        rookSquare: Piece(side: .enemy, base: .rook, stack: rook),
+        pawnSquare: Piece(side: .player, base: .pawn, stack: pawn),
+        behindSquare: Piece(side: .player, base: .king)
+    ], turn: turn))
+}
+
+@Test func dangerSquaresAreTheSameBeforeAndAfterThePlayersMove() {
+    #expect(danger(rook: [], turn: .player) == [pawnSquare])
+    #expect(danger(rook: [], turn: .enemy) == [pawnSquare])
+}
+
+@Test func dangerSquaresIncludeAKingALaserCanReach() {
+    #expect(danger(rook: [.laser]) == [pawnSquare, behindSquare])
+}
+
+@Test func dangerSquaresIncludeAPieceArmorWouldSave() {
+    #expect(danger(rook: [], pawn: [.armor]) == [pawnSquare])
+}
+
+@Test func dangerSquaresLeaveOutAHarmlessPush() {
+    func pushed(_ rook: [BrickKind]) -> Set<Square> {
+        AI.threatenedSquares(in: BoardState(pieces: [
+            rookSquare: Piece(side: .enemy, base: .rook, stack: rook),
+            pawnSquare: Piece(side: .player, base: .pawn),
+            Square(7, 7): Piece(side: .player, base: .king)
+        ]))
+    }
+    #expect(pushed([.shield]).isEmpty)
+    // With a Laser too, the pushed piece is hit. Mark the square it stands on now.
+    #expect(pushed([.shield, .laser]) == [pawnSquare])
+}

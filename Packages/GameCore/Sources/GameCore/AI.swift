@@ -72,13 +72,23 @@ public enum AI {
         return bestMove(in: copy, skill: skill)
     }
 
-    /// Squares holding player pieces that any enemy piece could capture next turn.
+    /// Squares holding player pieces the enemy could hit next turn: captured, or saved only by Armor.
+    /// Plays out each move, so it covers Lasers reaching past the target, and leaves out a Shield's harmless push.
     public static func threatenedSquares(in state: BoardState) -> Set<Square> {
         var copy = state
         copy.turn = .enemy
         var result = Set<Square>()
-        for move in Moves.allMoves(for: .enemy, in: copy) where copy.pieces[move.to]?.side == .player {
-            result.insert(move.to)
+        for move in Moves.allMoves(for: .enemy, in: copy) where copy.pieces[move.to] != nil {
+            guard let mover = copy.pieces[move.from] else { continue }
+            let events = Rules.applyLegal(mover, from: move.from, to: move.to, in: copy).1
+            var pushedFrom: [Square: Square] = [:]
+            for event in events {
+                switch event {
+                case .pushed(let from, let to): pushedFrom[to] = from
+                case .captured(_, let square), .armorAbsorbed(let square): result.insert(pushedFrom[square] ?? square)
+                default: break
+                }
+            }
         }
         return result
     }
