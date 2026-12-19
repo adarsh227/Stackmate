@@ -5,10 +5,13 @@ let package = Package(
     name: "GameCore",
     platforms: [.iOS(.v18), .macOS(.v15)],
     products: [
-        .library(name: "GameCore", targets: ["GameCore"])
+        .library(name: "GameCore", targets: ["GameCore"]),
+        .library(name: "GameSave", targets: ["GameSave"])
     ],
     targets: [
         .target(name: "GameCore"),
-        .testTarget(name: "GameCoreTests", dependencies: ["GameCore"])
+        .target(name: "GameSave", dependencies: ["GameCore"]),
+        .testTarget(name: "GameCoreTests", dependencies: ["GameCore"]),
+        .testTarget(name: "GameSaveTests", dependencies: ["GameSave", "GameCore"])
     ]
 )
