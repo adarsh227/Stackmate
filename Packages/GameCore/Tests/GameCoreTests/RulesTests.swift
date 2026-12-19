@@ -186,3 +186,41 @@ func board(_ extra: [Square: Piece], turn: Side = .player) -> BoardState {
         try Rules.apply(from: Square(6, 0), to: Square(5, 1), in: state)
     }
 }
+
+// The How to play screen promises these.
+
+@Test func shieldWithLaserTakesTheKingItPushed() throws {
+    var state = BoardState(pieces: [
+        Square(4, 4): Piece(side: .player, base: .rook, stack: [.shield, .laser]),
+        Square(7, 7): Piece(side: .player, base: .king),
+        Square(2, 4): Piece(side: .enemy, base: .king),
+        Square(0, 0): Piece(side: .enemy, base: .pawn)
+    ])
+    let (next, _) = try Rules.apply(from: Square(4, 4), to: Square(2, 4), in: state)
+    #expect(next.outcome == .playerWon)
+
+    // Shield alone only pushes it.
+    state.pieces[Square(4, 4)]?.stack = [.shield]
+    let (pushed, _) = try Rules.apply(from: Square(4, 4), to: Square(2, 4), in: state)
+    #expect(pushed.pieces[Square(1, 4)]?.base == .king)
+    #expect(pushed.pieces[Square(4, 4)]?.base == .rook)
+}
+
+@Test func jetpackDoesNothingForKingsAndKnights() {
+    for base in [BaseKind.king, .knight] {
+        func targets(_ stack: [BrickKind]) -> [Square] {
+            var state = BoardState(pieces: [Square(4, 4): Piece(side: .player, base: base, stack: stack)])
+            state.terrain[3][4] = .wall
+            return Moves.legalTargets(from: Square(4, 4), in: state)
+        }
+        #expect(targets([.jetpack]) == targets([]))
+    }
+}
+
+@Test func aKingMayMoveIntoDanger() {
+    let state = BoardState(pieces: [
+        Square(7, 0): Piece(side: .player, base: .king),
+        Square(0, 1): Piece(side: .enemy, base: .rook)
+    ])
+    #expect(Moves.legalTargets(from: Square(7, 0), in: state).contains(Square(7, 1)))
+}

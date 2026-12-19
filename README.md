@@ -6,6 +6,7 @@ An offline, turn-based strategy game for iPhone. You play on an 8×8 chess-like 
 - Free to try, with one purchase that unlocks the full game.
 
 ## Docs
+- [How to play](docs/how-to-play.md), with answers to common questions
 - [Functional spec](docs/functional-spec.md), with wireframes
 - [Technical architecture](docs/architecture.md)
 - [MacBook setup guide](docs/setup-macbook.md)
@@ -29,4 +30,4 @@ Then press ⌘R. Rules tests: `cd Packages/GameCore && swift test`.
 | `project.yml` | XcodeGen spec that generates the Xcode project |
 
 ## Status
-Step 2 of 4: one playable board (Crossfire) against an on-device AI, with Shield, Laser, Armor, Jetpack, Magnet, Bomb and Anchor bricks, shatter and salvage, enemy intent preview, Undo and haptics. Runs, the build phase, saving and the purchase come next.
+Step 3 of 4: runs of 8 boards against an on-device AI that gets harder, a build phase between boards, saving, and an in-app guide. Buying the full game, sound and animation polish come next.

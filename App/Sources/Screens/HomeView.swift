@@ -5,6 +5,8 @@ import GameCore
 struct HomeView: View {
     let session: GameSession
     @State private var confirmsAbandon = false
+    @State private var showsHelp = false
+    @AppStorage("hasSeenHelp") private var hasSeenHelp = false
 
     var body: some View {
         VStack(spacing: 14) {
@@ -31,6 +33,8 @@ struct HomeView: View {
                 Button("New run") { session.newRun() }
                     .buttonStyle(.primaryAction)
             }
+            Button("How to play") { showsHelp = true }
+                .buttonStyle(.secondaryAction)
             #if DEBUG
             DebugUnlockToggle(entitlements: session.entitlements)
             #endif
@@ -38,6 +42,13 @@ struct HomeView: View {
                 .font(.footnote).foregroundStyle(Theme.muted)
         }
         .padding(24)
+        .sheet(isPresented: $showsHelp) { HelpView() }
+        .onAppear {
+            // Opens by itself once, the first time the app runs.
+            guard !hasSeenHelp else { return }
+            hasSeenHelp = true
+            showsHelp = true
+        }
         .confirmationDialog("Abandon current run?", isPresented: $confirmsAbandon, titleVisibility: .visible) {
             Button("Abandon and start a new run", role: .destructive) { session.newRun() }
         } message: {

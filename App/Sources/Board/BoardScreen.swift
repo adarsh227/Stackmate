@@ -6,6 +6,7 @@ import GameCore
 struct BoardScreen: View {
     let session: GameSession
     @State private var confirmsRestart = false
+    @State private var showsHelp = false
 
     var body: some View {
         ZStack {
@@ -28,6 +29,7 @@ struct BoardScreen: View {
             }
         }
         .foregroundStyle(Theme.text)
+        .sheet(isPresented: $showsHelp) { HelpView() }
         .sensoryFeedback(.impact(weight: .light), trigger: session.moveCount)
         .sensoryFeedback(.impact(weight: .heavy), trigger: session.captureCount)
     }
@@ -40,6 +42,7 @@ struct BoardScreen: View {
             }
             Spacer()
             Menu {
+                Button("How to play", systemImage: "questionmark.circle") { showsHelp = true }
                 Button("Restart board", systemImage: "arrow.counterclockwise") { confirmsRestart = true }
                     .disabled(!session.canRestart)
                 Button("Save and quit", systemImage: "house") { session.goHome() }
