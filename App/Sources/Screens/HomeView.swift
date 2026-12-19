@@ -1,28 +1,47 @@
 import SwiftUI
+import GameCore
 
-/// Placeholder home screen. See docs/functional-spec.md, section 7.1.
+/// See docs/functional-spec.md, section 7.1.
 struct HomeView: View {
-    @State private var session = GameSession.demo()
-    @State private var showBoard = false
+    let session: GameSession
+    @State private var confirmsAbandon = false
 
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: 14) {
             Spacer()
+            PieceView(piece: Piece(side: .player, base: .rook, stack: [.armor, .laser, .shield, .jetpack]), scale: 3)
+                .fixedSize()
+                .accessibilityHidden(true)
             Text("Stackmate")
                 .font(.system(size: 44, weight: .bold, design: .rounded))
             Text("Chess pieces you build, break and rebuild.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center)
             Spacer()
-            Button("Play Crossfire") { showBoard = true }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
+            if session.profile.bestScore > 0 {
+                Text("Best score \(session.profile.bestScore.formatted()) · \(session.profile.bestBoard) of \(Generator.boardCount) boards")
+                    .font(.subheadline).foregroundStyle(Theme.muted)
+            }
+            if session.hasRunInProgress {
+                Button("Continue run · Board \(session.run.boardNumber) of \(Generator.boardCount)") { session.continueRun() }
+                    .buttonStyle(.primaryAction)
+                Button("New run") { confirmsAbandon = true }
+                    .buttonStyle(.secondaryAction)
+            } else {
+                Button("New run") { session.newRun() }
+                    .buttonStyle(.primaryAction)
+            }
+            #if DEBUG
+            DebugUnlockToggle(entitlements: session.entitlements)
+            #endif
             Text("Plays fully offline. No account needed.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .font(.footnote).foregroundStyle(Theme.muted)
         }
         .padding(24)
-        .fullScreenCover(isPresented: $showBoard) {
-            BoardScreen(session: session)
+        .confirmationDialog("Abandon current run?", isPresented: $confirmsAbandon, titleVisibility: .visible) {
+            Button("Abandon and start a new run", role: .destructive) { session.newRun() }
+        } message: {
+            Text("Your run on board \(session.run.boardNumber) will be lost.")
         }
     }
 }

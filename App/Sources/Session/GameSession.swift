@@ -1,40 +1,90 @@
 import Foundation
 import Observation
+import OSLog
 import GameCore
+import GameSave
 
-/// Owns the current game state and turns player input into state changes.
+/// Owns the current run, turns player input into state changes, and saves after each one.
 /// See docs/architecture.md, sections 1 and 4.
 @MainActor
 @Observable
 final class GameSession {
-    private(set) var board: BoardState
+    private(set) var run: RunState
+    private(set) var profile: Profile
+    /// False while the home screen is showing.
+    private(set) var isPlaying = false
+    /// True when `run` is a run in progress that can be continued.
+    private(set) var hasRunInProgress: Bool
+    /// True if the run that just ended beat the old best score.
+    private(set) var isNewBest = false
+    let entitlements = Entitlements()
+
     /// The square the player tapped: one of their pieces (to move) or an enemy (to inspect).
     private(set) var selected: Square?
-    private(set) var lastEvents: [Event] = []
     private(set) var aiThinking = false
     private(set) var threatened: Set<Square> = []
     private(set) var predicted: Move?
-    /// Bumped on every move and capture, to trigger haptics.
+    /// Bumped on every move, capture and attached brick, to trigger haptics.
     private(set) var moveCount = 0
     private(set) var captureCount = 0
+    private(set) var snapCount = 0
 
-    /// The board as it was before the player's move this turn, for Undo.
-    private var undoState: BoardState?
-    private let makeBoard: () -> BoardState
+    /// The run as it was before the player's move this turn, for Undo.
+    private var undoState: RunState?
+    private var enemyTurn: Task<Void, Never>?
+    private let store: SaveStore
+    private let log = Logger(subsystem: "Stackmate", category: "save")
 
-    init(makeBoard: @escaping () -> BoardState) {
-        self.makeBoard = makeBoard
-        self.board = makeBoard()
+    init(store: SaveStore = .standard()) {
+        self.store = store
+        profile = store.loadProfile()
+        let saved = store.loadRun()
+        // A finished run has nothing to continue.
+        hasRunInProgress = saved.map { $0.phase != .summary } ?? false
+        run = saved ?? RunState(seed: .random(in: .min ... .max))
         refreshIntent()
     }
 
-    static func demo() -> GameSession { GameSession(makeBoard: Boards.crossfire) }
+    // MARK: Runs
 
-    // MARK: What the screen shows
+    func newRun() {
+        resetTurn()
+        run = RunState(seed: .random(in: .min ... .max))
+        hasRunInProgress = true
+        isNewBest = false
+        isPlaying = true
+        refreshIntent()
+        save()
+    }
 
+    func continueRun() { isPlaying = true }
+
+    func goHome() {
+        // An enemy turn cut short is simply played again when the run continues.
+        resetTurn()
+        refreshIntent()
+        isPlaying = false
+    }
+
+    /// Moves on from a won or lost board.
+    func finishBoard() {
+        change {
+            try $0.finishBoard(isFullGameUnlocked: entitlements.isFullGameUnlocked, pool: profile.unlockedBricks)
+        }
+    }
+
+    // MARK: What the battle screen shows
+
+    var board: BoardState { run.board }
     var isPlayersTurn: Bool { board.turn == .player && board.outcome == .ongoing && !aiThinking }
-    var canUndo: Bool { undoState != nil && !aiThinking }
+    var canUndo: Bool { undoState != nil && board.outcome == .ongoing && !aiThinking }
     var canEndTurn: Bool { board.turn == .enemy && board.outcome == .ongoing && !aiThinking }
+    var canRestart: Bool { board.outcome == .ongoing && !aiThinking }
+
+    var boardCaption: String {
+        let salvage = "\(run.salvage) SALVAGE"
+        return Generator.isBossBoard(run.boardIndex) ? "BOSS BOARD · \(salvage)" : salvage
+    }
 
     var selectedPiece: Piece? { selected.flatMap { board.pieces[$0] } }
 
@@ -45,7 +95,10 @@ final class GameSession {
 
     var intentText: String {
         if aiThinking { return "Enemy is thinking…" }
-        if board.turn == .enemy { return "Your move is done. Press End turn, or Undo to try something else." }
+        if canEndTurn {
+            return canUndo ? "Your move is done. Press End turn, or Undo to try something else."
+                           : "Your move is done. Press End turn."
+        }
         guard let move = predicted, let attacker = board.pieces[move.from] else {
             return "The enemy has no moves right now."
         }
@@ -55,7 +108,7 @@ final class GameSession {
         return "Enemy \(attacker.base.displayName) plans to move to \(move.to.name)."
     }
 
-    // MARK: Player input
+    // MARK: Battle input
 
     func tap(_ square: Square) {
         guard isPlayersTurn else {
@@ -64,7 +117,11 @@ final class GameSession {
             return
         }
         if let from = selected, highlightedTargets.contains(square) {
-            play(from: from, to: square)
+            let before = run
+            guard play(Move(from: from, to: square)) else { return }
+            undoState = before
+            selected = nil
+            refreshIntent()
         } else if board.pieces[square] != nil {
             selected = (selected == square) ? nil : square
         } else {
@@ -73,12 +130,11 @@ final class GameSession {
     }
 
     func undo() {
-        guard let previous = undoState, !aiThinking else { return }
-        board = previous
-        undoState = nil
-        selected = nil
-        lastEvents = []
+        guard canUndo, let previous = undoState else { return }
+        run = previous
+        resetTurn()
         refreshIntent()
+        save()
     }
 
     func endTurn() {
@@ -86,49 +142,99 @@ final class GameSession {
         aiThinking = true
         selected = nil
         let snapshot = board
-        Task {
+        enemyTurn = Task {
             let move = await Task.detached(priority: .userInitiated) { AI.bestMove(in: snapshot) }.value
             // A short pause so the player can follow what happened.
             try? await Task.sleep(for: .milliseconds(250))
-            if let move, let result = try? Rules.apply(from: move.from, to: move.to, in: self.board) {
-                self.commit(result)
-            }
-            self.undoState = nil
-            self.aiThinking = false
-            self.refreshIntent()
+            guard !Task.isCancelled else { return }
+            if let move { play(move) }
+            undoState = nil
+            aiThinking = false
+            refreshIntent()
         }
     }
 
-    func restart() {
-        board = makeBoard()
-        undoState = nil
-        selected = nil
-        lastEvents = []
-        aiThinking = false
+    func restartBoard() {
+        guard canRestart else { return }
+        resetTurn()
+        change { try $0.restartBoard() }
         refreshIntent()
     }
+
+    // MARK: Build phase
+
+    func attachReward(_ index: Int, to piece: Int) { attach { try $0.attachReward(index, toPiece: piece) } }
+    func attachFromTray(_ index: Int, to piece: Int) { attach { try $0.attachFromTray(index, toPiece: piece) } }
+    func removeBrick(_ index: Int, from piece: Int) { change { try $0.removeBrick(index, fromPiece: piece) } }
+    func breakApart(_ piece: Int) { change { try $0.breakApart(piece: piece) } }
+    func reroll() { change { try $0.reroll(pool: profile.unlockedBricks) } }
+
+    func nextBoard() {
+        resetTurn()
+        change { try $0.startNextBoard(discardingTray: true) }
+        refreshIntent()
+    }
+
+    // MARK: Paywall
+
+    func continueAfterUnlock() {
+        guard entitlements.isFullGameUnlocked else { return }
+        change { try $0.continueAfterUnlock(pool: profile.unlockedBricks) }
+    }
+
+    func declineUnlock() { change { try $0.declineUnlock() } }
 
     // MARK: Internals
 
-    private func play(from: Square, to: Square) {
-        guard let result = try? Rules.apply(from: from, to: to, in: board) else { return }
-        undoState = board
-        commit(result)
-        selected = nil
-        refreshIntent()
+    private func attach(_ body: (inout RunState) throws -> Void) {
+        if change(body) { snapCount += 1 }
     }
 
-    private func commit(_ result: (BoardState, [Event])) {
-        board = result.0
-        lastEvents = result.1
+    /// Applies a change to the run and saves it. A change the rules refuse does nothing.
+    @discardableResult
+    private func change(_ body: (inout RunState) throws -> Void) -> Bool {
+        var next = run
+        do { try body(&next) } catch { return false }
+        let ended = next.phase == .summary && run.phase != .summary
+        run = next
+        if ended { recordRun() } else { save() }
+        return true
+    }
+
+    @discardableResult
+    private func play(_ move: Move) -> Bool {
+        var events: [Event] = []
+        guard change({ events = try $0.play(move) }) else { return false }
         moveCount += 1
-        if result.1.contains(where: { if case .captured = $0 { return true } else { return false } }) {
-            captureCount += 1
+        if events.contains(where: { if case .captured = $0 { true } else { false } }) { captureCount += 1 }
+        return true
+    }
+
+    private func recordRun() {
+        hasRunInProgress = false
+        isNewBest = profile.record(run)
+        do {
+            try store.save(profile)
+            try store.deleteRun()
+        } catch {
+            log.error("Could not save the finished run: \(error)")
         }
     }
 
+    private func save() {
+        do { try store.save(run) } catch { log.error("Could not save the run: \(error)") }
+    }
+
+    private func resetTurn() {
+        enemyTurn?.cancel()
+        enemyTurn = nil
+        undoState = nil
+        selected = nil
+        aiThinking = false
+    }
+
     private func refreshIntent() {
-        guard board.outcome == .ongoing, board.turn == .player else {
+        guard run.phase == .battle, board.outcome == .ongoing, board.turn == .player else {
             threatened = []
             predicted = nil
             return

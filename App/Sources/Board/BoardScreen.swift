@@ -5,7 +5,7 @@ import GameCore
 /// The board is drawn with SwiftUI for now; SpriteKit comes with the polish step.
 struct BoardScreen: View {
     let session: GameSession
-    @Environment(\.dismiss) private var dismiss
+    @State private var confirmsRestart = false
 
     var body: some View {
         ZStack {
@@ -33,13 +33,14 @@ struct BoardScreen: View {
     private var header: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("DEMO BOARD").font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
-                Text("Crossfire").font(.title2.bold())
+                Text(session.boardCaption).font(.caption.weight(.semibold)).foregroundStyle(Theme.muted)
+                Text("Board \(session.run.boardNumber) of \(Generator.boardCount)").font(.title2.bold())
             }
             Spacer()
             Menu {
-                Button("Restart board", systemImage: "arrow.counterclockwise") { session.restart() }
-                Button("Quit to home", systemImage: "house") { dismiss() }
+                Button("Restart board", systemImage: "arrow.counterclockwise") { confirmsRestart = true }
+                    .disabled(!session.canRestart)
+                Button("Save and quit", systemImage: "house") { session.goHome() }
             } label: {
                 Image(systemName: "line.3.horizontal")
                     .font(.title3)
@@ -47,6 +48,11 @@ struct BoardScreen: View {
                     .background(Theme.raised, in: RoundedRectangle(cornerRadius: 12))
             }
             .accessibilityLabel("Menu")
+        }
+        .confirmationDialog("Restart this board?", isPresented: $confirmsRestart, titleVisibility: .visible) {
+            Button("Restart board", role: .destructive) { session.restartBoard() }
+        } message: {
+            Text("It costs nothing, but your run summary will show it.")
         }
     }
 
@@ -121,12 +127,8 @@ struct BoardScreen: View {
             Text(won ? "The enemy boss shattered into bricks." : "The enemy broke through. Try a different plan.")
                 .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
-            Button { session.restart() } label: {
-                Text("Play again").font(.headline).foregroundStyle(Color(hex: 0x1A1206))
-                    .frame(maxWidth: .infinity, minHeight: 52)
-            }
-            .background(Theme.accent, in: RoundedRectangle(cornerRadius: 14))
-            Button("Home") { dismiss() }.frame(minHeight: 44)
+            Button(won ? "Continue" : "See run summary") { session.finishBoard() }
+                .buttonStyle(.primaryAction)
         }
         .padding(24)
         .background(Theme.panel, in: RoundedRectangle(cornerRadius: 22))
@@ -264,44 +266,6 @@ private struct SquareView: View {
         if isThreatened { parts.append("under threat") }
         return parts.joined(separator: ", ")
     }
-}
-
-/// A base plate with its bricks stacked on top. Taller stacks rise above the square.
-private struct PieceView: View {
-    let piece: Piece
-
-    var body: some View {
-        VStack(spacing: 1) {
-            HStack(spacing: 6) {
-                ForEach(0..<2, id: \.self) { _ in
-                    UnevenRoundedRectangle(topLeadingRadius: 2, topTrailingRadius: 2)
-                        .fill(piece.stack.first?.color ?? baseColor)
-                        .frame(width: 7, height: 3)
-                }
-            }
-            .padding(.bottom, -1)
-            ForEach(Array(piece.stack.enumerated()), id: \.offset) { _, brick in
-                RoundedRectangle(cornerRadius: 2)
-                    .fill(brick.color)
-                    .overlay(alignment: .bottom) { Rectangle().fill(.black.opacity(0.25)).frame(height: 2) }
-                    .frame(width: 26, height: 8)
-            }
-            Text(piece.base.letter)
-                .font(.system(size: 10, weight: .bold, design: .rounded))
-                .foregroundStyle(piece.side == .player ? Color(hex: 0x1A1F26) : Color(hex: 0xFF8A8A))
-                .frame(width: 34, height: 14)
-                .background(baseColor, in: RoundedRectangle(cornerRadius: 4))
-                .overlay {
-                    if piece.side == .enemy {
-                        RoundedRectangle(cornerRadius: 4).strokeBorder(Theme.danger, lineWidth: 1.5)
-                    }
-                }
-        }
-        .frame(maxHeight: .infinity, alignment: .bottom)
-        .padding(.bottom, 5)
-    }
-
-    private var baseColor: Color { piece.side == .player ? Theme.playerBase : Theme.enemyBase }
 }
 
 private struct LooseBricksView: View {
