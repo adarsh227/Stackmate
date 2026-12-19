@@ -75,9 +75,13 @@ struct BoardScreen: View {
 
     @ViewBuilder
     private var infoPanel: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 5) {
             if let piece = session.selectedPiece {
-                HStack(alignment: .firstTextBaseline) {
+                HStack(spacing: 8) {
+                    PieceSymbol(base: piece.base)
+                        .fill(piece.side == .player ? Theme.playerBase : Color(hex: 0xFF8A8A))
+                        .frame(width: 22, height: 22)
+                        .accessibilityHidden(true)
                     Text("\(piece.side == .player ? "Your" : "Enemy") \(piece.base.displayName) · \(piece.stack.count) bricks")
                         .font(.headline)
                     Spacer()
@@ -89,7 +93,7 @@ struct BoardScreen: View {
                 ForEach(Array(piece.stack.enumerated()), id: \.offset) { _, brick in
                     HStack(spacing: 10) {
                         RoundedRectangle(cornerRadius: 2).fill(brick.color).frame(width: 18, height: 8)
-                        Text(brick.title).font(.footnote.bold()).frame(width: 64, alignment: .leading)
+                        Text(brick.title).font(.footnote.bold()).frame(width: 56, alignment: .leading)
                         Text(brick.summary).font(.footnote).foregroundStyle(Theme.muted)
                     }
                 }
@@ -242,7 +246,7 @@ private struct SquareView: View {
             }
             if let piece {
                 // Sits on the bottom edge; a tall stack rises above the square.
-                Color.clear.overlay(alignment: .bottom) { PieceView(piece: piece) }
+                Color.clear.overlay(alignment: .bottom) { PieceView(piece: piece, fitsSquare: true) }
             }
             if isSelected {
                 Rectangle().strokeBorder(Theme.accent, lineWidth: 3)

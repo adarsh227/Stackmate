@@ -9,14 +9,16 @@ The app has the same guide: tap **How to play** on the home screen, or in the me
 4. **Collect the bricks.** A captured piece shatters, and its bricks land around it. End a move on loose bricks to snap them on, up to 5 per piece. The enemy can take them too.
 
 ## How pieces move
+The picture on each piece shows what it is, and it moves as in chess.
+
 | Piece | Moves |
 |---|---|
-| King (K) | One square in any direction |
-| Queen (Q) | Any distance in any direction |
-| Rook (R) | Any distance in a straight line |
-| Bishop (B) | Any distance diagonally |
-| Knight (N) | An L-shaped jump, over anything in the way |
-| Pawn (P) | One square forward; captures diagonally forward |
+| King | One square in any direction |
+| Queen | Any distance in any direction |
+| Rook | Any distance in a straight line |
+| Bishop | Any distance diagonally |
+| Knight | An L-shaped jump, over anything in the way |
+| Pawn | One square forward; captures diagonally forward |
 
 Black squares are gaps and pale squares are walls. Pieces can't stop on either one, and only Knights and Jetpacks can jump over them.
 

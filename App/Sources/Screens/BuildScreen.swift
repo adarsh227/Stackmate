@@ -167,7 +167,7 @@ struct BuildScreen: View {
                     // Shows where the brick will snap on.
                     RoundedRectangle(cornerRadius: 3)
                         .strokeBorder(Theme.accent, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-                        .frame(width: 39, height: 12)
+                        .frame(width: 42, height: 12)
                 }
                 PieceView(piece: piece, scale: 1.5).fixedSize()
                 Text(piece.base.displayName).font(.caption).foregroundStyle(Theme.muted)

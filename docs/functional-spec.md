@@ -180,7 +180,7 @@ Shown when a free player clears board 3 of a run, and from Settings.
 - Reduce Motion (iOS setting or in-game): no slow motion or screen shake, and simple fades replace scatter animations.
 
 ## 11. Accessibility
-- Every piece shows its base letter, so color is never the only signal.
+- Every piece shows a chess-piece picture of its base, so color is never the only signal.
 - VoiceOver labels for each square, for example "Rook, yours, 3 bricks: Shield, Laser, Armor, row 7 column D".
 - Dynamic Type in menus and info panels.
 - Touch targets at least 44 points.

@@ -41,13 +41,13 @@ struct HelpView: View {
 
     private var pieces: some View {
         HelpSection(title: "How pieces move") {
-            Text("The letter shows the piece, and it moves as in chess.")
+            Text("The picture on each piece shows what it is, and it moves as in chess.")
                 .font(.subheadline).foregroundStyle(Theme.muted)
             ForEach(BaseKind.allCases, id: \.self) { base in
                 HStack(spacing: 14) {
                     MoveDiagram(base: base)
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("\(base.displayName) (\(base.letter))").font(.headline)
+                        Text(base.displayName).font(.headline)
                         Text(base.moveHelp).font(.subheadline).foregroundStyle(Theme.muted)
                     }
                 }
@@ -215,10 +215,10 @@ private struct MoveDiagram: View {
             .frame(width: 18, height: 18)
             .overlay {
                 if square == center {
-                    Text(base.letter)
-                        .font(.system(size: 11, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color(hex: 0x1A1F26))
+                    PieceSymbol(base: base)
+                        .fill(Color(hex: 0x1A1F26))
                         .frame(width: 15, height: 15)
+                        .frame(width: 18, height: 18)
                         .background(Theme.playerBase, in: RoundedRectangle(cornerRadius: 3))
                 } else if isTarget && isCapture {
                     Rectangle().strokeBorder(Theme.danger, lineWidth: 2)

@@ -15,17 +15,6 @@ public enum BaseKind: String, Codable, Sendable, CaseIterable {
         case .pawn: return 1
         }
     }
-
-    public var letter: String {
-        switch self {
-        case .king: return "K"
-        case .queen: return "Q"
-        case .rook: return "R"
-        case .bishop: return "B"
-        case .knight: return "N"
-        case .pawn: return "P"
-        }
-    }
 }
 
 public enum BrickKind: String, Codable, Sendable, CaseIterable {
