@@ -119,7 +119,7 @@ public enum Outcome: String, Codable, Sendable {
     case ongoing, playerWon, enemyWon
 }
 
-public struct BoardState: Codable, Sendable {
+public struct BoardState: Codable, Sendable, Equatable {
     public var terrain: [[Terrain]]
     public var pieces: [Square: Piece]
     public var looseBricks: [Square: [BrickKind]]
