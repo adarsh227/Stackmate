@@ -102,11 +102,13 @@ public enum AI {
         case .enemyWon: return side == .enemy ? winScore : -winScore
         case .ongoing: break
         }
-        var score = 0.0
+        // Add up whole tenths. `pieces` has no fixed order, and adding fractions in a different
+        // order can round differently, which would let equal moves swap places between launches.
+        var tenths = 0
         for piece in state.pieces.values {
-            let value = pieceValue(piece)
-            score += piece.side == side ? value : -value
+            let value = Int((pieceValue(piece) * 10).rounded())
+            tenths += piece.side == side ? value : -value
         }
-        return score
+        return Double(tenths) / 10
     }
 }

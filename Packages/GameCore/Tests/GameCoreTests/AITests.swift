@@ -45,3 +45,18 @@ import Testing
     let elapsed = clock.measure { _ = AI.bestMove(in: copy) }
     #expect(elapsed < .seconds(2))
 }
+
+@Test func scoreDoesNotDependOnPieceOrder() {
+    let pieces = Boards.crossfire().pieces.sorted { $0.key < $1.key }
+    // Different insertion orders and capacities lay the same dictionary out differently.
+    let scores = (0..<200).map { shift -> Double in
+        var state = BoardState()
+        state.pieces.reserveCapacity(16 << (shift % 5))
+        for i in pieces.indices {
+            let (square, piece) = pieces[(i + shift) % pieces.count]
+            state.pieces[square] = piece
+        }
+        return AI.evaluate(state, for: .enemy)
+    }
+    #expect(Set(scores).count == 1)
+}
