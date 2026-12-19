@@ -20,6 +20,8 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.yourname.stackmate
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: SP3QWD9C42
         MARKETING_VERSION: "0.1"
         CURRENT_PROJECT_VERSION: "1"
         SWIFT_VERSION: "6.0"
