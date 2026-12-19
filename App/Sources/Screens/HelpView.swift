@@ -157,7 +157,8 @@ private struct HelpStep: View {
     var body: some View {
         HStack(alignment: .top, spacing: 14) {
             Text("\(number)")
-                .font(.system(size: 17, weight: .semibold)) // Fixed, to fit the badge at any text size..foregroundStyle(Color(hex: 0x1A1206))
+                .font(.system(size: 17, weight: .semibold)) // Fixed, to fit the badge at any text size.
+                .foregroundStyle(Color(hex: 0x1A1206))
                 .frame(width: 30, height: 30)
                 .background(Theme.accent, in: RoundedRectangle(cornerRadius: 8))
             VStack(alignment: .leading, spacing: 3) {
