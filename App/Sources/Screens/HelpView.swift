@@ -34,7 +34,7 @@ struct HelpView: View {
         HelpSection(title: "The basics") {
             HelpStep(number: 1, title: "Take the enemy King", text: "Or capture every other enemy piece. If your own King is taken, the run is over.")
             HelpStep(number: 2, title: "Move one piece, then End turn", text: "Tap a piece to see where it can go, then tap a square. Yellow dots are free squares and red outlines are captures. Undo takes the move back until you press End turn.")
-            HelpStep(number: 3, title: "Watch the red warnings", text: "The banner says what the enemy plans. A dashed red square means that piece of yours can be taken. Letters and numbers on the edge name each square, like F2.")
+            HelpStep(number: 3, title: "Watch the red warnings", text: "A dashed red square means the enemy can hit that piece of yours. The squares update after your move, so check them before you press End turn. Letters and numbers on the edge name each square, like F2.")
             HelpStep(number: 4, title: "Collect the bricks", text: "A captured piece shatters, and its bricks land around it. End a move on loose bricks to snap them on, up to \(Piece.maxStack) per piece. The enemy can take them too.")
         }
     }
@@ -113,6 +113,8 @@ struct HelpQuestion: Identifiable {
     static let all = [
         HelpQuestion(question: "Is there check or checkmate?",
                      answer: "No. Nothing stops you leaving your King in danger, and the enemy will take it. Look for a dashed red square around your King before you press End turn."),
+        HelpQuestion(question: "Can I see what the enemy will do next?",
+                     answer: "Yes. Open Settings and set Enemy preview to Full preview, and the line above the board names the move it's planning. It can still change its mind after you move. Threats only marks the pieces it can hit, and Off hides all warnings."),
         HelpQuestion(question: "Why didn't my capture work?",
                      answer: "The target probably had Armor, which breaks instead of the piece. Or your piece has Shield, which pushes the target back instead of taking it. Either way, your piece stays where it was. Attack again to finish the job."),
         HelpQuestion(question: "How do I take a King with a Shield piece?",

@@ -7,14 +7,17 @@ struct BoardScreen: View {
     let session: GameSession
     @State private var confirmsRestart = false
     @State private var showsHelp = false
+    @State private var showsSettings = false
+    @AppStorage(PreferenceKey.enemyPreview) private var preview = EnemyPreview.standard
+    @AppStorage(PreferenceKey.haptics) private var haptics = true
 
     var body: some View {
         ZStack {
             Theme.background.ignoresSafeArea()
             VStack(spacing: 12) {
                 header
-                intentBanner
-                BoardGrid(session: session)
+                if preview != .off { intentBanner }
+                BoardGrid(session: session, threatened: threatened)
                     .layoutPriority(1) // Full-width board first; the info panel takes what is left.
                 infoPanel
                 actions
@@ -30,9 +33,12 @@ struct BoardScreen: View {
         }
         .foregroundStyle(Theme.text)
         .sheet(isPresented: $showsHelp) { HelpView() }
-        .sensoryFeedback(.impact(weight: .light), trigger: session.moveCount)
-        .sensoryFeedback(.impact(weight: .heavy), trigger: session.captureCount)
+        .sheet(isPresented: $showsSettings) { SettingsView() }
+        .sensoryFeedback(trigger: session.moveCount) { _, _ in haptics ? .impact(weight: .light) : nil }
+        .sensoryFeedback(trigger: session.captureCount) { _, _ in haptics ? .impact(weight: .heavy) : nil }
     }
+
+    private var threatened: Set<Square> { preview == .off ? [] : session.threatened }
 
     private var header: some View {
         HStack {
@@ -43,6 +49,7 @@ struct BoardScreen: View {
             Spacer()
             Menu {
                 Button("How to play", systemImage: "questionmark.circle") { showsHelp = true }
+                Button("Settings", systemImage: "gearshape") { showsSettings = true }
                 Button("Restart board", systemImage: "arrow.counterclockwise") { confirmsRestart = true }
                     .disabled(!session.canRestart)
                 Button("Save and quit", systemImage: "house") { session.goHome() }
@@ -62,15 +69,17 @@ struct BoardScreen: View {
     }
 
     private var intentBanner: some View {
-        HStack(alignment: .top, spacing: 10) {
-            Circle().fill(Theme.danger).frame(width: 10, height: 10).padding(.top, 4)
-            Text(session.intentText)
+        let text = session.bannerText(naming: preview == .full)
+        let isAlert = !threatened.isEmpty
+        return HStack(alignment: .top, spacing: 10) {
+            Circle().fill(isAlert ? Theme.danger : Theme.muted).frame(width: 10, height: 10).padding(.top, 4)
+            Text(text)
                 .font(.subheadline)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(12)
-        .background(Color(hex: 0x2A1C22), in: RoundedRectangle(cornerRadius: 12))
-        .animation(.default, value: session.intentText)
+        .background(isAlert ? Color(hex: 0x2A1C22) : Theme.panel, in: RoundedRectangle(cornerRadius: 12))
+        .animation(.default, value: text)
     }
 
     @ViewBuilder
@@ -156,6 +165,7 @@ struct BoardScreen: View {
 private struct BoardGrid: View {
     private static let labelSize: CGFloat = 14
     let session: GameSession
+    let threatened: Set<Square>
 
     var body: some View {
         let targets = session.highlightedTargets
@@ -173,7 +183,7 @@ private struct BoardGrid: View {
                             loose: session.board.looseBricks[square] ?? [],
                             isSelected: session.selected == square,
                             isTarget: targets.contains(square),
-                            isThreatened: session.threatened.contains(square)
+                            isThreatened: threatened.contains(square)
                         )
                         .onTapGesture { session.tap(square) }
                     }
@@ -232,12 +242,7 @@ private struct SquareView: View {
             if terrain == .floor && piece == nil {
                 Circle().fill(.white.opacity(0.06)).frame(width: 12, height: 12)
             }
-            if isThreatened {
-                RoundedRectangle(cornerRadius: 4)
-                    .strokeBorder(Theme.danger, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
-                    .background(Theme.danger.opacity(0.2), in: RoundedRectangle(cornerRadius: 4))
-                    .padding(3)
-            }
+            if isThreatened { Theme.danger.opacity(0.35) }
             if !loose.isEmpty {
                 LooseBricksView(bricks: loose)
             }
@@ -247,6 +252,10 @@ private struct SquareView: View {
             if let piece {
                 // Sits on the bottom edge; a tall stack rises above the square.
                 Color.clear.overlay(alignment: .bottom) { PieceView(piece: piece, fitsSquare: true) }
+            }
+            if isThreatened {
+                // On top of the piece, which would otherwise hide most of it.
+                Rectangle().strokeBorder(Theme.danger, style: StrokeStyle(lineWidth: 2.5, dash: [6, 4]))
             }
             if isSelected {
                 Rectangle().strokeBorder(Theme.accent, lineWidth: 3)

@@ -5,7 +5,7 @@ The app has the same guide: tap **How to play** on the home screen, or in the me
 ## The basics
 1. **Take the enemy King.** Or capture every other enemy piece. If your own King is taken, the run is over.
 2. **Move one piece, then End turn.** Tap a piece to see where it can go, then tap a square. Yellow dots are free squares and red outlines are captures. Undo takes the move back until you press End turn.
-3. **Watch the red warnings.** The banner says what the enemy plans. A dashed red square means that piece of yours can be taken. Letters and numbers on the edge name each square, like F2.
+3. **Watch the red warnings.** A dashed red square means the enemy can hit that piece of yours. The squares update after your move, so check them before you press End turn. Letters and numbers on the edge name each square, like F2.
 4. **Collect the bricks.** A captured piece shatters, and its bricks land around it. End a move on loose bricks to snap them on, up to 5 per piece. The enemy can take them too.
 
 ## How pieces move
@@ -44,6 +44,9 @@ A run is 8 boards, each harder than the last. Boards 4 and 8 have a boss King wi
 ## Questions
 **Is there check or checkmate?**
 No. Nothing stops you leaving your King in danger, and the enemy will take it. Look for a dashed red square around your King before you press End turn.
+
+**Can I see what the enemy will do next?**
+Yes. Open Settings and set Enemy preview to Full preview, and the line above the board names the move it's planning. It can still change its mind after you move. Threats only marks the pieces it can hit, and Off hides all warnings.
 
 **Why didn't my capture work?**
 The target probably had Armor, which breaks instead of the piece. Or your piece has Shield, which pushes the target back instead of taking it. Either way, your piece stays where it was. Attack again to finish the job.

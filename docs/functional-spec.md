@@ -74,7 +74,7 @@ The full game targets 40 bricks. The other 32 are designed after the prototype i
 
 ### 4.5 Turns
 - The player and the AI alternate turns. Each side moves one piece per turn.
-- **Intent preview:** at the start of the player's turn, the game shows which squares the AI will threaten next turn (dashed red). This gives the "Into the Breach" style of planning ahead.
+- **Intent preview:** at the start of the player's turn, and again after their move, the game shows which of their pieces the AI could hit next turn (dashed red). This gives the "Into the Breach" style of planning ahead. Settings has three levels: **Full preview** also names the move the AI is planning, **Threats only** (the default) doesn't, and **Off** shows nothing.
 - **Undo:** the player may undo their last move once per turn, until they press End turn.
 
 ### 4.6 Winning and losing a board
@@ -112,13 +112,13 @@ Wireframes are grayscale layouts. The [color mockup](https://claude.ai/artifact/
 1. **Continue run** shows the current board number. It only appears when a saved run exists.
 2. **New run** starts a fresh run. If a run is in progress, it first asks "Abandon current run?"
 3. **Brick collection** shows all bricks, with locked ones as silhouettes and their unlock hint.
-4. **Settings:** sound, music, haptics, reduce motion, restore purchase, credits, privacy.
+4. **Settings:** enemy preview, sound, music, haptics, reduce motion, restore purchase, credits, privacy.
 
 ### 7.2 Battle
 ![Battle wireframe](wireframes/02-battle.svg)
 
 1. Menu: resume, restart board (costs nothing, but the run's score is marked "restarted"), settings, quit to home (the run is saved).
-2. Intent banner: describes the AI's next threats in one sentence, which matches the dashed squares.
+2. Intent banner: says how many pieces are in danger, which matches the dashed squares, or names the AI's planned move with Full preview. Hidden when the preview is off.
 3. Board:
    - Tap a piece to select it and show valid moves (dots) and captures (red outline).
    - Tap a dot to move, or drag the piece.

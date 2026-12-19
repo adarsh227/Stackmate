@@ -96,12 +96,15 @@ final class GameSession {
         return Set(Moves.legalTargets(from: selected, in: board))
     }
 
-    var intentText: String {
-        if aiThinking || isPredicting { return "Enemy is thinking…" }
+    /// The line above the board. Names the enemy's likely move only if asked to.
+    func bannerText(naming namesMove: Bool) -> String {
+        if aiThinking { return "Enemy is thinking…" }
         if canEndTurn {
-            return canUndo ? "Your move is done. Press End turn, or Undo to try something else."
-                           : "Your move is done. Press End turn."
+            guard threatened.isEmpty else { return dangerText }
+            return canUndo ? "Nothing is in danger. End turn, or Undo." : "Nothing is in danger. Press End turn."
         }
+        guard namesMove else { return dangerText }
+        if isPredicting { return "Enemy is thinking…" }
         guard let move = predicted, let attacker = board.pieces[move.from] else {
             return "The enemy has no moves right now."
         }
@@ -109,6 +112,19 @@ final class GameSession {
             return "Enemy \(attacker.base.displayName) is eyeing your \(target.base.displayName) on \(move.to.name)."
         }
         return "Enemy \(attacker.base.displayName) plans to move to \(move.to.name)."
+    }
+
+    private var dangerText: String {
+        let others = threatened.filter { board.pieces[$0]?.base != .king }.count
+        let pieces = others == 1 ? "1 other piece" : "\(others) other pieces"
+        if others < threatened.count {
+            return others == 0 ? "Your King is in danger!" : "Your King and \(pieces) are in danger!"
+        }
+        switch others {
+        case 0: return "None of your pieces are in danger."
+        case 1: return "1 of your pieces is in danger."
+        default: return "\(others) of your pieces are in danger."
+        }
     }
 
     // MARK: Battle input
@@ -240,11 +256,13 @@ final class GameSession {
         prediction?.cancel()
         predicted = nil
         isPredicting = false
-        guard run.phase == .battle, board.outcome == .ongoing, board.turn == .player else {
+        guard run.phase == .battle, board.outcome == .ongoing else {
             threatened = []
             return
         }
+        // Also after the player's move, so they can see what it leaves open and press Undo.
         threatened = AI.threatenedSquares(in: board)
+        guard board.turn == .player else { return }
         // The preview searches as deeply as the real move, so keep it off the main thread.
         isPredicting = true
         let snapshot = board, skill = run.enemySkill

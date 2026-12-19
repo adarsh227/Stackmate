@@ -6,6 +6,7 @@ struct HomeView: View {
     let session: GameSession
     @State private var confirmsAbandon = false
     @State private var showsHelp = false
+    @State private var showsSettings = false
     @AppStorage("hasSeenHelp") private var hasSeenHelp = false
 
     var body: some View {
@@ -33,8 +34,11 @@ struct HomeView: View {
                 Button("New run") { session.newRun() }
                     .buttonStyle(.primaryAction)
             }
-            Button("How to play") { showsHelp = true }
-                .buttonStyle(.secondaryAction)
+            HStack(spacing: 12) {
+                Button("How to play") { showsHelp = true }
+                Button("Settings") { showsSettings = true }
+            }
+            .buttonStyle(.secondaryAction)
             #if DEBUG
             DebugUnlockToggle(entitlements: session.entitlements)
             #endif
@@ -43,6 +47,7 @@ struct HomeView: View {
         }
         .padding(24)
         .sheet(isPresented: $showsHelp) { HelpView() }
+        .sheet(isPresented: $showsSettings) { SettingsView() }
         .onAppear {
             // Opens by itself once, the first time the app runs.
             guard !hasSeenHelp else { return }
